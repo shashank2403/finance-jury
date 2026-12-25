@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+# Python
+__pycache__/
+*.pyc
+# Build leftovers and personal panels
+*.new
+dist/custom/
+# Archives
+*.zip
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
