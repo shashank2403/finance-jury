@@ -1,4 +1,6 @@
-# Jury pack
+# FinanceJury
+
+Version 1.1. See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 A review jury for your own analysis, run inside a free or low-cost AI chat.
 
@@ -61,8 +63,9 @@ Use the jury when all three answers are yes:
 | A: standard review | The default. You want the full critique. |
 | B: pre-mortem | You are about to commit. The meeting is set three years later, the deal failed, and the members fight over why. |
 | C: attack | You have a thesis or a note and want it broken before others see it. |
-| E: document review | You have contract clauses (PPA, term sheet, LC, loan). The jury says what each gives you, who carries the risk and what to ask to change. Paste key clauses or attach the file to the AI. Practice and public documents only; not legal advice. |
 | D: credit committee | A lender's decision on a practice credit note or model: approve, approve with conditions, or decline. |
+| E: document review | You have contract clauses (PPA, term sheet, LC, loan). The jury says what each gives you, who carries the risk and what to ask to change. Paste key clauses or attach the file to the AI. Practice and public documents only; not legal advice. |
+| F: re-review | Return to the same chat with revised work. The jury checks each earlier finding and flags new issues separately. |
 
 ## What to give the AI
 
@@ -70,10 +73,10 @@ The easiest way is the [`jury`](#the-quick-way-jury) command, which picks and co
 
 | You use | Give it | Size | Who picks the panel |
 |---|---|---|---|
-| Claude (free or paid) | A Claude Project with `dist/claude_project/` set up once | About 26,000 tokens, cached by Claude | The AI, from all 22 members, after asking you |
-| Claude, one-off chat | Attach `dist/JURY_FULL.md` | About 26,000 tokens per chat | The AI, from all 22 members |
+| Claude (free or paid) | A Claude Project with `dist/claude_project/` set up once | About 28,600 tokens, cached by Claude | The AI, from all 22 members, after asking you |
+| Claude, one-off chat | Attach `dist/JURY_FULL.md` | About 28,600 tokens per chat | The AI, from all 22 members |
 | ChatGPT Go or Plus | Paste one file from `dist/panels/` | About 11,000 tokens | You, by choosing the file |
-| ChatGPT Go or Plus, Thinking model | `dist/JURY_FULL.md` also fits | About 26,000 tokens | The AI |
+| ChatGPT Go or Plus, Thinking model | `dist/JURY_FULL.md` also fits | About 28,600 tokens | The AI |
 | ChatGPT Free | Paste one file from `dist/compact/` | About 6,500 tokens | You, by choosing the file |
 | Any other AI chat | A file from `dist/panels/`, or `dist/compact/` if its limits are small | 6,500 to 11,000 tokens | You |
 
@@ -81,14 +84,14 @@ Exact sizes are in [`dist/SIZES.md`](dist/SIZES.md). A token is roughly three qu
 
 Claude Projects are the best route: every member is available, the AI chooses the panel, and Claude caches project files so they count less against your usage limit each time you reuse them ([Anthropic, usage limit best practices](https://support.claude.com/en/articles/9797557-usage-limit-best-practices)). The free plan allowed five projects in December 2026.
 
-The panel files hold only five members, so they fit smaller limits. The compact files also drop each card's blind spots, clashes and sources, and use a shorter master prompt. In a side-by-side test on the same model summary, the compact file found the same main problems as the full pack. The compact result is in [`sample_runs/`](sample_runs/sample_model_review_chatgpt_free.md).
+Preset panels hold four or five members. Compact presets keep only selected sections of the basic facts for each task. The compact files also drop each card's blind spots, clashes and sources, and use a shorter master prompt. In an earlier side-by-side test on the same model summary, the compact file found the same main problems as the full pack. The compact result is in [`sample_runs/`](sample_runs/sample_model_review_chatgpt_free.md).
 
 ## Requirements
 
 - A Claude account (free works) or a ChatGPT account, with web search switched on. Without search the jury marks needed figures "check" instead of looking them up.
 - Python 3.8 or later, only to build your own panels or rebuild after edits. macOS offers to install it the first time you run `python3`.
 - Git, only to keep the pack under version control. macOS offers to install it the first time you run `git`.
-- Terminal steps below run inside the pack folder. To get there, open Terminal (Applications > Utilities), type `cd` followed by a space, drag the `JuryPack` folder onto the window, and press Return. Running `ls` should list `README.md` and `dist`.
+- Terminal steps below run inside the pack folder. To get there, open Terminal (Applications > Utilities), type `cd` followed by a space, drag the `FinanceJury` folder onto the window, and press Return. Running `ls` should list `README.md` and `dist`.
 
 ## Setup
 
@@ -135,7 +138,7 @@ git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 git init
 git add .
-git commit -m "Jury pack 1.0"
+git commit -m "FinanceJury 1.1"
 git branch -M main
 git remote add origin <repo-url>
 git push -u origin main
@@ -151,27 +154,31 @@ When `git push` asks for a password, paste a GitHub personal access token, not y
 
 `jury` is a terminal command that asks a few questions, builds the right prompt for your AI and copies it to the clipboard, so you never choose a file yourself.
 
+**Already have the `jury` command?** Keep using it. No shell configuration or PATH changes are needed when updating the pack. The command can run from any directory and uses the latest files in the pack folder.
+
 **One-time setup on a Mac.** Open Terminal inside the pack folder (see [Requirements](#requirements)). First check the name is free: type `which jury`. If it prints nothing, run these two lines:
 
 ```sh
-echo "alias jury='python3 \"$(pwd)/build_pack.py\" start'" >> ~/.zshrc
+echo "alias jury='python3 \"$(pwd)/build_pack.py\"'" >> ~/.zshrc
 source ~/.zshrc
 ```
 
-If you move the pack folder later, run the first line again from the new location. Without the alias, `python3 build_pack.py start` does the same thing from inside the folder.
+If you move the pack folder later, update the existing alias in `~/.zshrc` to the new location. Without the alias, either `python3 build_pack.py` or `python3 build_pack.py start` launches the same menu from inside the pack folder.
 
-**Each time:** type `jury` in any Terminal window and answer five short questions:
+**For a new review**, type `jury` in Terminal.
 
-1. What are you reviewing? A number picks a ready-made panel. The last option lets you choose members.
-2. Which AI: Claude Project, ChatGPT Go or Plus, or ChatGPT Free.
-3. Which meeting: standard review, pre-mortem, attack or credit committee.
-4. Your work: Enter to paste it into the chat yourself, `c` to take it from the clipboard (copy it first), or the path of a text file. You can drag the file onto the Terminal window.
-5. If you chose your own members, type numbers, names or both: `3 grover marks 14 credit`. A first or last name works (`nikhil`, `kamath`, `cfo`).
+1. Choose a task or select option 9 to pick your own members by number or name.
+2. Choose the Presenter. Enter accepts the suggested persona.
+3. Choose Claude Project, ChatGPT Go or Plus, or ChatGPT Free.
+4. Choose a meeting (A to E by number). The contract task selects document review automatically.
+5. Press Enter to attach the work in chat, type `c` for clipboard text, or give a text file path.
 
-Then paste into the AI with Cmd+V.
+**For revised work**, type `jury` and enter `F` at the **first** question. Supply the revision as in step 5. Paste the short prompt into the original conversation so the jury can see the previous review. No panel selection or saved review history is needed.
+
+Paste with Cmd+V.
 
 - **Claude Project:** it copies one line such as `C, A, members: Howard Marks, Ashneer Grover`, which answers the setup questions, followed by your work if you gave it. Your Project instructions must already be set up.
-- **ChatGPT Go, Plus or Free:** it copies the whole panel file with the meeting already chosen, so the AI asks nothing and starts as soon as it has your work. If you did not include your work, the AI replies with one line saying it is ready, and you paste your work next.
+- **ChatGPT Go, Plus or Free:** it copies the panel with the task check and only the chosen meeting rules, so the AI asks nothing and starts as soon as it has your work. If you did not include your work, the AI replies with one line saying it is ready, and you paste your work next.
 - **Excel models:** `jury` reads text only. Select the key inputs and outputs in Excel, copy them (Excel puts them on the clipboard as text) and use `c`. Formulas and sheet structure do not come through, so for a formula check give the Excel file to the AI itself.
 - It also prints the prompt's size and warns when it is too big for ChatGPT Free.
 
@@ -202,9 +209,9 @@ Short answers work: `C, A, you pick` means a mix, standard review, and the AI pi
 ### What you get back
 
 1. The panel and why each member is there.
-2. An evidence table (E1, E2...) of figures found by search, each with a date and source, and arithmetic checks (C1, C2...) where your own numbers contradict each other.
+2. A line on what the jury could verify, then dated evidence (E1, E2...) and arithmetic checks (C1, C2...). Searches cover outside facts that could change the verdict. A check of internal arithmetic alone needs no search.
 3. The meeting as a transcript, labelled as simulated.
-4. The report: where they agree, where they split, a minority report, one verdict per member, up to five fixes ranked, every question put to you, and what nobody at the table knew.
+4. The report includes consensus, genuine splits or a minority view if any, verdicts, questions and gaps. Fix first ranks up to five findings by severity. Each row gives the finding and next check, type, severity and confidence. A serious concern can still have weak evidence.
 
 ### Who answers the jury
 
@@ -213,6 +220,8 @@ A Presenter, played by the AI, argues your side so the meeting reads as a real c
 ### Carrying on
 
 Reply with answers to the questions. The same members react and update their views, and you get a new report. They move only on evidence: "my senior likes it" changes nothing. If a reply stops after the meeting, type `report`.
+
+When you change the work, ask for `F. Re-review` in the original chat and attach or paste the revision. The jury checks each prior finding against evidence, keeps the same panel and distinguishes remaining issues from new ones. If the earlier review is missing, return to the chat that contains it.
 
 ### Try this
 
@@ -241,9 +250,9 @@ The panel is written to `dist/custom/` and, on a Mac, copied to the clipboard, r
 
 Each AI chat has a limit on how much text it holds, and the pack has to sit inside it with your work, the search results and a 3,000-word reply.
 
-- The full pack (master prompt, bench, basic facts and 22 cards) is about 26,000 tokens. Claude holds it easily, and a Claude Project caches it, so the cost per chat drops.
+- The full pack (master prompt, bench, basic facts and 22 cards) is about 28,600 tokens. Claude holds it easily, and a Claude Project caches it, so the cost per chat drops.
 - ChatGPT's windows are smaller: 27,000 tokens on Free and 54,000 on Go and Plus for GPT Instant (OpenAI pricing page, December 2026). The full pack would fill most of the Free window before you type anything.
-- A meeting only needs five cards. Panel files carry those five and drop the other sixteen, which saves about 60%.
+- Panel files carry only the selected members and omit panel setup, saving about 60%.
 - Compact files also cut each card to the parts that drive the meeting (worldview, what they go after, how they talk, positions, what they would look up) and use a shorter master prompt, which saves about 75%.
 - Live figures are searched during the meeting instead of stored, so the pack does not grow with data that goes stale.
 
@@ -260,7 +269,7 @@ Each member is as blunt or as courteous as their public record shows. Grover, Ta
 ## Changing the pack
 
 1. Edit the source files: `01_MASTER_PROMPT.md`, `01_MASTER_PROMPT_COMPACT.md`, `BENCH.md`, `BASIC_FACTS.md` or a card in `cards/`. Never edit files in `dist/`; the build overwrites them.
-2. Run `python3 build_pack.py`. It rebuilds every file in `dist/` and prints the sizes.
+2. Run `python3 build_pack.py build`. It rebuilds the shared files in `dist/` and prints the sizes. Personal prompts in `dist/custom/` are left alone.
 3. If you use a Claude Project, upload the new `KNOWLEDGE.md` (and paste the new `INSTRUCTIONS.md` if the master prompt changed).
 4. Commit the change if you use Git.
 
@@ -290,7 +299,7 @@ Each member is as blunt or as courteous as their public record shows. Grover, Ta
 - **Search quality varies.** The jury can only argue from what search finds. Check sources before using a figure in real work.
 - **It does not compute your model.** Arithmetic checks show where your numbers contradict each other. They are not a corrected model.
 - **Compact cards drop blind spots and clash notes,** so members are less likely to bring up their own past mistakes or known disagreements with each other.
-- **Free plans run out.** A full meeting uses 5 to 10 searches and a long reply. On free plans, expect a few meetings per session.
+- **Free plans run out.** A meeting can use several searches and a long reply. On free plans, expect a few meetings per session.
 - **Confidential material.** Do not paste live client, deal or employer information into a free AI tool. Every report repeats this.
 
 ## Project files
@@ -313,7 +322,7 @@ Each member is as blunt or as courteous as their public record shows. Grover, Ta
 
 ## Contributing
 
-The most useful changes are corrections to a card (a position with a better source, or a newer statement) and new members with a properly sourced card. Follow the templates in [AI_GUIDE.md](AI_GUIDE.md), run `python3 build_pack.py`, and keep the rules against invented quotes and invented numbers.
+The most useful changes are corrections to a card (a position with a better source, or a newer statement) and new members with a properly sourced card. Follow the templates in [AI_GUIDE.md](AI_GUIDE.md), run `python3 build_pack.py build`, and keep the rules against invented quotes and invented numbers.
 
 ## License
 

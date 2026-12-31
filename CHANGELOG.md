@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1 (31 December 2026)
+
+- Rename the local folder to FinanceJury and keep the existing `jury` command pointing to the new location.
+- Keep spreadsheet addresses for specific technical points in the meeting and precise references in the report. Other discussion focuses on the implications.
+- Check the submission before choosing discussion topics. State verification limits and research only facts that could change the verdict.
+- Combine each finding and next check with its type, severity and confidence. Weigh expertise against direct evidence and allow unanimous verdicts.
+- Add same-chat re-review. Enter F at the first `jury` question to check revisions against prior findings without selecting a new panel.
+- Tailor preset checks and compact reference sections by task. Fixed panels skip redundant setup. ChatGPT prompts from `jury` include only the chosen meeting rules.
+- Update the build instructions, document the existing jury launcher and regenerate the shared packs.
+
 ## 1.0 (December 2026)
 
 First release.

@@ -15,7 +15,7 @@ A prompt pack the user pastes or uploads into Claude or ChatGPT. The master prom
 | PRESENTER.md | The Presenter seat that answers for the analyst. Included in every built file, not a selectable member |
 | BENCH.md | One row per member (lens, best on, card path) and the ready-made panels |
 | BASIC_FACTS.md | Stable Indian power and PF basics, US basics, refresh list, preferred sources |
-| cards/people/*.md, cards/roles/*.md | 15 real-person cards and 6 role cards |
+| cards/people/*.md, cards/roles/*.md | 15 real-person cards and 7 role cards |
 | build_pack.py | Builds dist/ and custom panels. Ready-made panels are in its PANELS dict |
 | dist/ | Generated. Never edit by hand. Committed to Git except dist/custom/ |
 | card_sources/ | The notes each card was written from (about 250 KB), one file per card group. Archive only, never pasted. Read the matching file before rewriting or refreshing a card |
@@ -26,11 +26,13 @@ A prompt pack the user pastes or uploads into Claude or ChatGPT. The master prom
 
 - dist/claude_project/INSTRUCTIONS.md (the master prompt) and KNOWLEDGE.md (bench, facts, all cards).
 - dist/JURY_FULL.md: everything in one file.
-- dist/panels/<name>.md: fixed-panel header, master, facts, a short roster, five full cards.
-- dist/compact/<name>.md: fixed-panel header, compact master, facts without source lines and refresh lists, five compact cards.
+- dist/panels/<name>.md: fixed panel, master without panel setup, facts, roster and full cards.
+- dist/compact/<name>.md: fixed panel, compact master without setup, selected fact sections and compact cards.
 - dist/SIZES.md: word and token counts.
 - `python3 build_pack.py panel [--compact] members...` writes dist/custom/ and copies to the clipboard on macOS. Members are numbers or first or last name words (see `pick()`).
-- `python3 build_pack.py start` (the user's `jury` alias) asks which task, which AI, which meeting and the work (clipboard or text file), then builds one prompt: a one-line answer for a Claude Project, or a panel file with the meeting pre-chosen and the work appended for ChatGPT. It writes dist/custom/jury_last.md. Excel files are refused on purpose. The task menu comes from TASKS, which must have one entry per PANELS key.
+- `python3 build_pack.py` (or `python3 build_pack.py start`) launches the menu. The user's `jury` alias calls the script with no arguments. The menu asks which task, which AI, which meeting and the work (clipboard or text file), then builds one prompt: a one-line answer for a Claude Project, or a panel file with the meeting pre-chosen and the work appended for ChatGPT. It writes dist/custom/jury_last.md. Excel files are refused on purpose. The task menu comes from TASKS, which must have one entry per PANELS key.
+
+Fixed panels skip the setup sections in the masters. Keep each B to E rule on one line under `## Mode changes` with its letter. The terminal includes only the chosen rule for ChatGPT. Standalone files keep all modes. The first menu also accepts F for same-chat re-review. It uses the section named by REVIEW_HEADING in the full master. Keep that section identical in both masters.
 
 Compact cards keep only the sections listed in COMPACT_KEEP in build_pack.py. If a card section is renamed, update COMPACT_KEEP, or the compact build silently drops it.
 
@@ -46,10 +48,10 @@ Compact cards keep only the sections listed in COMPACT_KEEP in build_pack.py. If
 ## Safe changes
 
 - Add a member: write the card, add a BENCH row, add the name to README's bench list, run the build.
-- Add or change a ready-made panel: edit PANELS in build_pack.py, then the "Panels that work" list in BENCH.md and the panel table in README.
+- Add or change a ready-made panel: keep PANELS, TASKS, TASK_CHECKS and COMPACT_TOPICS in build_pack.py in sync, then the "Panels that work" list in BENCH.md and the panel table in README.
 - Change behaviour: edit 01_MASTER_PROMPT.md and make the same change in 01_MASTER_PROMPT_COMPACT.md. Keep the setup questions, evidence table, candour section, no-invented-quotes rule and confidentiality line in both.
 - Refresh facts: edit BASIC_FACTS.md and its compile date.
-- After any change: run `python3 build_pack.py`, check it prints 22 cards and 8 panels (or the new counts), and check dist/SIZES.md. Compact files should stay under about 7,000 tokens and panel files under about 11,500. Add a CHANGELOG entry.
+- After any change: run `python3 build_pack.py build`, check it prints 22 cards and 8 panels (or the new counts), and check dist/SIZES.md. Compact files should stay under about 7,000 tokens and panel files under about 11,500. Add a CHANGELOG entry.
 
 ## Package and move
 

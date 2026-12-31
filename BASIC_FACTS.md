@@ -63,7 +63,7 @@ Source: SECI tender documents; CEA BESS page; PIB on VGF.
 
 Source: IRS Notice 2025-42; Hunton Aug 2026; Federal Register Nov 2026; DOE EDF FAQs.
 
-## Always refresh live (search and cite each run)
+## Refresh only figures the verdict depends on
 
 - RBI repo rate, SBI one-year MCLR
 - India 10-year G-sec yield

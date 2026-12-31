@@ -1,7 +1,7 @@
 """Build the paste-ready jury files in dist/, or start a review from the terminal.
 
   python3 build_pack.py start                   asks a few questions, copies the right prompt to the clipboard
-  python3 build_pack.py                         rebuild everything in dist/
+  python3 build_pack.py build                   rebuild everything in dist/
   python3 build_pack.py list                    list members, numbered
   python3 build_pack.py panel 3 grover marks 14 credit
                                                 your own panel, full cards
@@ -65,6 +65,21 @@ AIS = ["Claude Project", "ChatGPT Go or Plus", "ChatGPT Free"]
 WORK_SUFFIXES = {"", ".txt", ".md", ".csv", ".tsv"}
 FILLER = {"and", "the", "plus", "&"}
 
+# Re-review uses the original conversation. Offer it before asking for a new panel.
+REVIEW_HEADING = "F. Re-review (only when requested)"
+
+# One check per known task. A custom panel may cover any subject.
+TASK_CHECKS = {
+    "pf_model": "Trace operating assumptions through cash available for debt service to coverage and returns.",
+    "credit_committee": "Check the repayment source, downside coverage and enforceability of lender protections.",
+    "company": "Tie earnings to cash flow and check the valuation against filings and comparable businesses.",
+    "pitch_deck": "Test customer claims, unit economics and the funding needed to reach the next milestone.",
+    "policy_news": "Check the original announcement, effective date and who is actually affected.",
+    "premortem": "Identify the dependencies that could fail and the first observable warning signs.",
+    "tech_energy": "Trace performance claims to operating data and contracted revenue.",
+    "contract": "Trace decisive terms through definitions, exceptions and remedies.",
+}
+
 # Sections kept in compact cards. Everything else (blind spots, clashes, sources) is dropped.
 COMPACT_KEEP = {
     "How he sees the world", "What he goes after first", "How he talks",
@@ -73,7 +88,23 @@ COMPACT_KEEP = {
     "Their checklist", "Rules and thresholds they quote", "What they would look up", "Red flags",
 }
 # BASIC_FACTS sections dropped from the compact file (the compact master covers them).
-FACTS_COMPACT_DROP = {"Always refresh live (search and cite each run)", "Where to look first (live research)"}
+FACTS_COMPACT_DROP = {"Refresh only figures the verdict depends on", "Where to look first (live research)"}
+# Keep the most relevant reference sections in each compact preset.
+POWER = "Who is who in Indian power"
+RISK = "Contract and risk basics"
+DEBT = "Typical PF structure in India (typical, check deal)"
+PRODUCTS = "Main product types"
+US = "US basics"
+COMPACT_TOPICS = {
+    "pf_model": (RISK, DEBT),
+    "credit_committee": (POWER, RISK, DEBT),
+    "company": (POWER, DEBT, PRODUCTS),
+    "pitch_deck": (PRODUCTS, US),
+    "policy_news": (POWER, US),
+    "premortem": (RISK, DEBT),
+    "tech_energy": (PRODUCTS, US),
+    "contract": (RISK, DEBT, US),
+}
 
 
 def read(rel):
@@ -105,11 +136,14 @@ def compact_card(text):
     return "\n\n".join([head] + kept)
 
 
-def compact_facts(text):
+def compact_facts(text, task=None):
     head, sections = split_sections(text)
+    topics = COMPACT_TOPICS.get(task)
+    if topics and not set(topics).issubset(dict(sections)):
+        raise ValueError("Check BASIC_FACTS headings for {}".format(task))
     out = [head]
     for heading, body in sections:
-        if heading in FACTS_COMPACT_DROP:
+        if heading in FACTS_COMPACT_DROP or (topics and heading not in topics):
             continue
         lines = [ln for ln in body.splitlines() if not ln.startswith("Source:")]
         out.append("## {}\n{}".format(heading, "\n".join(lines).strip()))
@@ -148,24 +182,52 @@ def presenter_text(persona):
     return "\n\n".join([head] + kept)
 
 
-def panel_text(title, members, compact, persona="Analyst"):
+def panel_master(compact, meeting):
+    """A fixed panel replaces setup. Keep all modes until the analyst picks one."""
+    head, sections = split_sections(read(MASTER_COMPACT if compact else MASTER))
+    # Only the full master has a third introductory paragraph about the full bench.
+    parts = [head.partition("\n\nThe rest of this pack:")[0]]
+    for heading, body in sections:
+        if heading.startswith(("Step 1.", "Step 2.", "1. Ask first")):
+            continue
+        if heading == "Mode changes" and meeting is not None:
+            if meeting == "A":
+                continue
+            rules = [line for line in body.splitlines() if line.startswith("- " + meeting + ". ")]
+            if len(rules) != 1:
+                raise ValueError("Missing or duplicate rule for meeting " + meeting)
+            body = rules[0]
+        # Setup is gone, so omit step numbers in the remaining headings.
+        heading = re.sub(r"^(?:Step )?[0-9]+\. ", "", heading)
+        parts.append("## {}\n\n{}".format(heading, body))
+    return "\n\n".join(parts)
+
+
+def panel_text(title, members, compact, persona="Analyst", task=None, meeting=None):
     all_cards = cards()
     if persona == "Sponsor CFO":
         members = [m for m in members if m != "sponsor_cfo"]
     names = ", ".join(member_name(m) for m in members)
     header = (
         "# Jury panel: {}\n\n"
-        "This chat's panel is fixed: {}. These instructions replace Step 1 and Step 2 of the "
-        "master prompt below. Ask only which kind of meeting the analyst wants (A to E), unless "
-        "they already said; skip the other setup questions. Do not ask for card files and do not "
-        "research extra members: if the analyst asks for someone not in this file, say this file "
-        "does not include them and offer to carry on with this panel. The presenter persona is fixed too."
+        "Fixed panel: {}. Presenter fixed. If asked for anyone else, explain they are absent and "
+        "offer to continue with this panel. Never request cards or research extra members."
     ).format(title, names)
+    if meeting is None:
+        header += (
+            ' Ask only which meeting unless already chosen: A standard review, B pre-mortem, C attack, '
+            'D credit committee, E document review. "You decide" means A.'
+        )
+    if not compact:
+        header += " State each member's name and relevance in one line."
+    if task:
+        header += "\n\n" + TASK_CHECKS[task]
+    body = [panel_master(compact, meeting), presenter_text(persona)]
     if compact:
-        body = [read(MASTER_COMPACT), presenter_text(persona), compact_facts(read(FACTS)), "# Member cards"]
+        body += [compact_facts(read(FACTS), task), "# Member cards"]
         body += [compact_card(read(all_cards[m])) for m in members]
     else:
-        body = [read(MASTER), presenter_text(persona), read(FACTS), "# Panel\n\n" + bench_rows(members), "# Member cards"]
+        body += [read(FACTS), "# Panel\n\n" + bench_rows(members), "# Member cards"]
         body += [read(all_cards[m]) for m in members]
     return "\n\n".join([header] + body) + "\n"
 
@@ -194,10 +256,11 @@ def build_all():
         missing = [m for m in members if m not in all_cards]
         if missing:
             sys.exit("Panel {} names a missing card: {}".format(key, ", ".join(missing)))
-        if key not in TASKS:
-            sys.exit("Panel {} has no entry in TASKS".format(key))
-        outputs["panels/{}.md".format(key)] = panel_text(title, members, False, DEFAULT_PRESENTER.get(key, "Analyst"))
-        outputs["compact/{}.md".format(key)] = panel_text(title, members, True, DEFAULT_PRESENTER.get(key, "Analyst"))
+        if key not in TASKS or key not in TASK_CHECKS or key not in COMPACT_TOPICS:
+            sys.exit("Panel {} needs a task, check and compact topics".format(key))
+        persona = DEFAULT_PRESENTER.get(key, "Analyst")
+        outputs["panels/{}.md".format(key)] = panel_text(title, members, False, persona, task=key)
+        outputs["compact/{}.md".format(key)] = panel_text(title, members, True, persona, task=key)
 
     rows = ["| File | Words | Tokens (approx.) |", "|---|---|---|"]
     for rel, text in outputs.items():
@@ -273,12 +336,14 @@ def build_custom(args):
         print("Copied to the clipboard. Paste it into a new chat.")
 
 
-def ask(question, options, default=None):
+def ask(question, options, default=None, shortcut=None):
     print("\n" + question + ("" if default is None else " (Enter = {})".format(default + 1)))
     for number, option in enumerate(options, 1):
         print("  {}) {}".format(number, option))
     while True:
         answer = input("> ").strip()
+        if shortcut and answer.upper() == shortcut:
+            return len(options) - 1
         if not answer and default is not None:
             return default
         if answer.isdigit() and 1 <= int(answer) <= len(options):
@@ -323,22 +388,50 @@ def ask_work():
             return path.read_text(encoding="utf-8", errors="replace").strip()
 
 
+def save_prompt(text, step, compact=False):
+    _, tokens = size(text)
+    path = DIST / "custom" / "jury_last.md"
+    write(path, text + "\n")
+    print("Size: about {:,} tokens".format(tokens))
+    if compact and tokens > 20000:
+        print("Warning: ChatGPT Free holds about 27,000 tokens in total, so this leaves little room for the reply.")
+    if copy_to_clipboard(text):
+        print("Copied to the clipboard. " + step)
+    else:
+        print("Saved to {} (copying to the clipboard works on a Mac only). {}".format(path.relative_to(ROOT), step))
+
+
+def re_review():
+    rules = dict(split_sections(read(MASTER))[1])[REVIEW_HEADING]
+    work = ask_work()
+    text = "F. Re-review my revised work. " + rules
+    if work:
+        text += "\n\n# Revised work\n\n" + work
+    step = "Paste into the original review chat." + ("" if work else " Attach or paste the revision there.")
+    print("\nMeeting: F, re-review")
+    save_prompt(text, step)
+
+
 def start():
     all_cards = cards()
     keys = list(PANELS)
-    task = ask("What are you reviewing?", [TASKS[k] for k in keys] + ["Something else: I will pick the members"])
-    if task < len(keys):
-        title, members = PANELS[keys[task]]
+    task = ask("What are you reviewing?", [TASKS[k] for k in keys] + [
+        "Something else: I will pick the members", "F. Re-review revised work in the same chat"], shortcut="F")
+    if task == len(keys) + 1:
+        return re_review()
+    key = keys[task] if task < len(keys) else None
+    if key:
+        title, members = PANELS[key]
     else:
         title, members = "Custom panel", ask_members()
-    suggested = DEFAULT_PRESENTER.get(keys[task], "Analyst") if task < len(keys) else "Analyst"
+    suggested = DEFAULT_PRESENTER.get(key, "Analyst")
     personas = list(PRESENTERS)
     persona = personas[ask("Who presents your side?", ["{}: {}".format(k, v) for k, v in PRESENTERS.items()],
                            default=personas.index(suggested))]
     if persona == "Sponsor CFO":
         members = [m for m in members if m != "sponsor_cfo"]
     ai = ask("Which AI will you paste into?", AIS)
-    if task < len(keys) and keys[task] == "contract":
+    if key == "contract":
         meeting = 4
     else:
         meeting = ask("Which meeting?", MEETINGS)
@@ -351,12 +444,14 @@ def start():
     names = ", ".join(member_name(m) for m in members)
     if ai == 0:
         text = "{}, {}, members: {}, presenter: {}".format(who, letter, names, persona)
+        if key:
+            text += " Core check: " + TASK_CHECKS[key]
         if work:
             text += "\n\nMy work:\n\n" + work
         step = "Open a chat in your Jury project and paste. " + (
             "Your work is included." if work else "Then paste your work underneath.")
     else:
-        text = panel_text(title, members, ai == 2, persona)
+        text = panel_text(title, members, ai == 2, persona, task=key, meeting=letter)
         text += "\n# The analyst's setup\n\nThe analyst has already chosen the meeting: {}, {}. ".format(letter, meeting_name)
         text += "Setup is done, so ask no setup questions. "
         if work:
@@ -366,19 +461,10 @@ def start():
         step = "Open a new chat with web search on and paste. " + (
             "Your work is included." if work else "Send it, then paste your work in the next message.")
 
-    words, tokens = size(text)
-    path = DIST / "custom" / "jury_last.md"
-    write(path, text + "\n")
     print("\nMembers: " + names)
     print("Meeting: {}, {}".format(letter, meeting_name))
     print("Presenter: " + persona)
-    print("Size: about {:,} tokens".format(tokens))
-    if ai == 2 and tokens > 20000:
-        print("Warning: ChatGPT Free holds about 27,000 tokens in total, so this leaves little room for the reply.")
-    if copy_to_clipboard(text):
-        print("Copied to the clipboard. " + step)
-    else:
-        print("Saved to {} (copying to the clipboard works on a Mac only). {}".format(path.relative_to(ROOT), step))
+    save_prompt(text, step, ai == 2)
 
 
 def list_members():
