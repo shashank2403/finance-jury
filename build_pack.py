@@ -66,7 +66,7 @@ WORK_SUFFIXES = {"", ".txt", ".md", ".csv", ".tsv"}
 FILLER = {"and", "the", "plus", "&"}
 
 # Re-review uses the original conversation. Offer it before asking for a new panel.
-REVIEW_HEADING = "F. Re-review (only when requested)"
+REVIEW_HEADING = "Re-review (only when requested)"
 
 # One check per known task. A custom panel may cover any subject.
 TASK_CHECKS = {
@@ -336,14 +336,12 @@ def build_custom(args):
         print("Copied to the clipboard. Paste it into a new chat.")
 
 
-def ask(question, options, default=None, shortcut=None):
+def ask(question, options, default=None):
     print("\n" + question + ("" if default is None else " (Enter = {})".format(default + 1)))
     for number, option in enumerate(options, 1):
         print("  {}) {}".format(number, option))
     while True:
         answer = input("> ").strip()
-        if shortcut and answer.upper() == shortcut:
-            return len(options) - 1
         if not answer and default is not None:
             return default
         if answer.isdigit() and 1 <= int(answer) <= len(options):
@@ -404,11 +402,11 @@ def save_prompt(text, step, compact=False):
 def re_review():
     rules = dict(split_sections(read(MASTER))[1])[REVIEW_HEADING]
     work = ask_work()
-    text = "F. Re-review my revised work. " + rules
+    text = "Re-review my revised work. " + rules
     if work:
         text += "\n\n# Revised work\n\n" + work
     step = "Paste into the original review chat." + ("" if work else " Attach or paste the revision there.")
-    print("\nMeeting: F, re-review")
+    print("\nMeeting: re-review")
     save_prompt(text, step)
 
 
@@ -416,7 +414,7 @@ def start():
     all_cards = cards()
     keys = list(PANELS)
     task = ask("What are you reviewing?", [TASKS[k] for k in keys] + [
-        "Something else: I will pick the members", "F. Re-review revised work in the same chat"], shortcut="F")
+        "Something else: I will pick the members", "Re-review revised work in the same chat"])
     if task == len(keys) + 1:
         return re_review()
     key = keys[task] if task < len(keys) else None

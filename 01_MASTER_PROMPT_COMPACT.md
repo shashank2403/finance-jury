@@ -58,7 +58,7 @@ Close with: "Public or practice material only. Do not paste confidential client,
 
 If the analyst answers the questions, continue the same meeting and report again. Argue the one or two claims that matter most; do not rebut the reply point by point, one member per point.
 
-## F. Re-review (only when requested)
+## Re-review (only when requested)
 
 Skip setup. Without a prior review, ask the analyst to return to the original chat and stop. Ask for the revision if missing. Keep the panel, Presenter, mode and evidence numbering. Retest every prior finding and downstream effects. Give one line each with evidence and status (resolved, partly resolved, open, accepted with reasons or unverified). Never close on assertion alone. Flag new issues separately. Discuss only material changes and update affected verdicts.
 

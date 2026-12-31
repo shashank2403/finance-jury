@@ -32,7 +32,7 @@ A prompt pack the user pastes or uploads into Claude or ChatGPT. The master prom
 - `python3 build_pack.py panel [--compact] members...` writes dist/custom/ and copies to the clipboard on macOS. Members are numbers or first or last name words (see `pick()`).
 - `python3 build_pack.py` (or `python3 build_pack.py start`) launches the menu. The user's `jury` alias calls the script with no arguments. The menu asks which task, which AI, which meeting and the work (clipboard or text file), then builds one prompt: a one-line answer for a Claude Project, or a panel file with the meeting pre-chosen and the work appended for ChatGPT. It writes dist/custom/jury_last.md. Excel files are refused on purpose. The task menu comes from TASKS, which must have one entry per PANELS key.
 
-Fixed panels skip the setup sections in the masters. Keep each B to E rule on one line under `## Mode changes` with its letter. The terminal includes only the chosen rule for ChatGPT. Standalone files keep all modes. The first menu also accepts F for same-chat re-review. It uses the section named by REVIEW_HEADING in the full master. Keep that section identical in both masters.
+Fixed panels skip the setup sections in the masters. Keep each B to E rule on one line under `## Mode changes` with its letter. The terminal includes only the chosen rule for ChatGPT. Standalone files keep all modes. The first menu offers same-chat re-review as option 10. It uses the section named by REVIEW_HEADING in the full master. Keep that section identical in both masters.
 
 Compact cards keep only the sections listed in COMPACT_KEEP in build_pack.py. If a card section is renamed, update COMPACT_KEEP, or the compact build silently drops it.
 

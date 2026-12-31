@@ -65,7 +65,7 @@ Use the jury when all three answers are yes:
 | C: attack | You have a thesis or a note and want it broken before others see it. |
 | D: credit committee | A lender's decision on a practice credit note or model: approve, approve with conditions, or decline. |
 | E: document review | You have contract clauses (PPA, term sheet, LC, loan). The jury says what each gives you, who carries the risk and what to ask to change. Paste key clauses or attach the file to the AI. Practice and public documents only; not legal advice. |
-| F: re-review | Return to the same chat with revised work. The jury checks each earlier finding and flags new issues separately. |
+| Re-review | Return to the same chat with revised work. The jury checks each earlier finding and flags new issues separately. |
 
 ## What to give the AI
 
@@ -173,7 +173,7 @@ If you move the pack folder later, update the existing alias in `~/.zshrc` to th
 4. Choose a meeting (A to E by number). The contract task selects document review automatically.
 5. Press Enter to attach the work in chat, type `c` for clipboard text, or give a text file path.
 
-**For revised work**, type `jury` and enter `F` at the **first** question. Supply the revision as in step 5. Paste the short prompt into the original conversation so the jury can see the previous review. No panel selection or saved review history is needed.
+**For revised work**, type `jury` and select option 10 at the **first** question. Supply the revision as in step 5. Paste the short prompt into the original conversation so the jury can see the previous review. No panel selection or saved review history is needed.
 
 Paste with Cmd+V.
 
@@ -221,7 +221,7 @@ A Presenter, played by the AI, argues your side so the meeting reads as a real c
 
 Reply with answers to the questions. The same members react and update their views, and you get a new report. They move only on evidence: "my senior likes it" changes nothing. If a reply stops after the meeting, type `report`.
 
-When you change the work, ask for `F. Re-review` in the original chat and attach or paste the revision. The jury checks each prior finding against evidence, keeps the same panel and distinguishes remaining issues from new ones. If the earlier review is missing, return to the chat that contains it.
+When you change the work, ask for `Re-review` in the original chat and attach or paste the revision. The jury checks each prior finding against evidence, keeps the same panel and distinguishes remaining issues from new ones. If the earlier review is missing, return to the chat that contains it.
 
 ### Try this
 
